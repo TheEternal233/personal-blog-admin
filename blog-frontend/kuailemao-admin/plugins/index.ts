@@ -43,7 +43,7 @@ export function createVitePlugins(env: Record<string, string>) {
         prefix: 'VITE_GLOB_',
       },
     }),
-    Unocss(),
+    // Unocss(),
     viteBuildInfo(env.VITE_APP_NAME),
   ]
   return vitePluginList

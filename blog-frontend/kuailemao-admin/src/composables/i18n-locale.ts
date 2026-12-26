@@ -3,17 +3,17 @@ import { i18n, loadLanguageAsync } from '~@/locales'
 import 'dayjs/locale/zh-cn'
 import router from '~@/router'
 import { useMetaTitle } from '~/composables/meta-title'
+import { ref, computed, watch } from 'vue'
+import { createSharedComposable, usePreferredLanguages, useStorage, useDark } from '@vueuse/core'
 
 const LOCALE_KEY = 'locale'
 
-export const preferredLanguages = usePreferredLanguages()
-
-export const lsLocaleState = useStorage(LOCALE_KEY, preferredLanguages.value[0])
-
 export const useI18nLocale = createSharedComposable(() => {
+  const { isDark, toggleDark } = useDark()
+  const preferredLanguages = usePreferredLanguages()
+  const lsLocaleState = useStorage(LOCALE_KEY, preferredLanguages.value[0])
   // 加载多语言的loading状态
   const loading = ref(false)
-  const localeStore = useAppStore()
   // 多语言的信息
   const locale = computed<string>(() => {
     if (!i18n)
@@ -36,8 +36,8 @@ export const useI18nLocale = createSharedComposable(() => {
       return
     loading.value = true
     try {
-      // 加载多语言
-      localeStore.toggleLocale(locale)
+      // 直接更新本地存储
+      lsLocaleState.value = locale
       await loadLanguageAsync(locale)
       // 判断是否存在兼容模式
       if (i18n.mode === 'legacy')
@@ -50,16 +50,6 @@ export const useI18nLocale = createSharedComposable(() => {
       loading.value = false
     }
   }
-
-  watch(locale, () => {
-    if (antd.value && antd.value.locale)
-      dayjs.locale(antd.value.locale)
-
-    const route = router.currentRoute.value
-    useMetaTitle(route)
-  }, {
-    immediate: true,
-  })
 
   // 切换多语言功能
   const t = (key: string, defaultMessage?: string) => {
@@ -74,5 +64,9 @@ export const useI18nLocale = createSharedComposable(() => {
     t,
     antd,
     setLocale,
+    isDark,
+    toggleDark,
+    preferredLanguages,
+    lsLocaleState,
   }
 })

@@ -3,6 +3,7 @@ import { theme as antdTheme } from 'ant-design-vue/es'
 import type { ContentWidth, LayoutType, ThemeType } from '~@/layouts/basic-layout/typing'
 import type { AnimationNameValueType } from '~@/config/default-setting'
 import defaultSetting from '~@/config/default-setting'
+import { useI18nLocale } from '~/composables/i18n-locale'
 
 export interface LayoutSetting {
   title?: string
@@ -33,6 +34,7 @@ export interface LayoutSetting {
 }
 
 export const useAppStore = defineStore('app', () => {
+  const { lsLocaleState, isDark, toggleDark, preferredLanguages } = useI18nLocale()
   const layoutSetting = reactive<LayoutSetting>(defaultSetting)
   const themeConfig = reactive<ThemeConfig>({
     algorithm: antdTheme.defaultAlgorithm,
@@ -42,9 +44,10 @@ export const useAppStore = defineStore('app', () => {
     },
     components: {},
   })
-  const locale = ref<string>(lsLocaleState.value)
+  const locale = ref<string>((lsLocaleState?.value) || 'zh-CN')
   const toggleLocale = (locale: string) => {
-    lsLocaleState.value = locale
+    if (lsLocaleState)
+      lsLocaleState.value = locale
   }
   const toggleTheme = (theme: ThemeType) => {
     if (layoutSetting.theme === theme)
@@ -58,10 +61,12 @@ export const useAppStore = defineStore('app', () => {
 
       themeConfig.algorithm = antdTheme.defaultAlgorithm
 
-      toggleDark(false)
+      if (toggleDark)
+        toggleDark(false)
     }
     else if (theme === 'dark') {
-      toggleDark(true)
+      if (toggleDark)
+        toggleDark(true)
       if (themeConfig.token)
         themeConfig.token.colorBgContainer = 'rgb(36, 37, 37)'
       if (themeConfig.components) {
@@ -89,20 +94,24 @@ export const useAppStore = defineStore('app', () => {
   }
 
   // 如果加载进来是暗色模式，就切换到暗色模式
-  if (isDark.value)
+  if (isDark?.value)
     toggleTheme('dark')
 
   // 监听isDark的变化
-  watch(isDark, () => {
-    if (isDark.value)
-      toggleTheme('dark')
-    else toggleTheme('light')
-  })
+  if (isDark) {
+    watch(isDark, () => {
+      if (isDark.value)
+        toggleTheme('dark')
+      else toggleTheme('light')
+    })
+  }
 
-  // 监听isDark的变化
-  watch(preferredLanguages, () => {
-    toggleLocale(preferredLanguages.value[0])
-  })
+  // 监听preferredLanguages的变化
+  if (preferredLanguages) {
+    watch(preferredLanguages, () => {
+      toggleLocale(preferredLanguages.value[0])
+    })
+  }
 
   const toggleCollapsed = (collapsed: boolean) => {
     layoutSetting.collapsed = collapsed

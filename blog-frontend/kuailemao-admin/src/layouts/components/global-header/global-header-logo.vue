@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useLayoutState } from '../../basic-layout/context'
 
 const { logo, title, layout, isMobile } = useLayoutState()

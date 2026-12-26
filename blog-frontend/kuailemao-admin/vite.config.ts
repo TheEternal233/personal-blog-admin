@@ -16,6 +16,7 @@ export default ({ mode }: ConfigEnv): UserConfig => {
   const baseUrl = env.VITE_APP_BASE_URL || 'http://localhost:8088'
 
   return {
+    base: '/admin/',
     plugins: createVitePlugins(env),
     resolve: {
       alias: [
@@ -58,7 +59,6 @@ export default ({ mode }: ConfigEnv): UserConfig => {
         '.natappfree.cc'
       ],
       proxy: {
-        // 1. 后端接口代理
         '/api': {
           target: 'http://localhost:8088',
           changeOrigin: true,
@@ -68,26 +68,20 @@ export default ({ mode }: ConfigEnv): UserConfig => {
           target: 'http://localhost:8088',
           changeOrigin: true
         },
-
-        // ✅ 2. 静态资源统一代理 MinIO（包含头像、封面、Logo）
-        // 匹配 /blog/user/avatar
         '/blog/user/avatar': {
-          target: 'http://192.168.100.132:9000',
+          target: 'http://127.0.0.1:9000',
           changeOrigin: true,
         },
-        // 匹配 /blog/article/cover 或 /blog/article/articleCover
         '/blog/article': {
-          target: 'http://192.168.100.132:9000',
+          target: 'http://127.0.0.1:9000',
           changeOrigin: true,
         },
-        // 匹配 /blog/logo
         '/blog/logo': {
-          target: 'http://192.168.100.132:9000',
+          target: 'http://127.0.0.1:9000',
           changeOrigin: true,
         },
-        // 原 upload 代理
         '/upload': {
-          target: 'http://192.168.100.132:9000',
+          target: 'http://127.0.0.1:9000',
           changeOrigin: true
         }
       }

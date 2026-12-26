@@ -1,17 +1,27 @@
 <script setup lang="ts">
+import { ref, reactive, shallowRef, onMounted, onBeforeUnmount } from 'vue'
+import { useRouter } from 'vue-router'
+import { message, notification } from 'ant-design-vue'
+import { storeToRefs } from 'pinia'
+import { useInterval } from '@vueuse/core'
+import { unref } from 'vue'
 import {
   LockOutlined,
   UserOutlined,
 } from '@ant-design/icons-vue'
+import CarbonMoon from '~/components/icons/carbon-moon.vue'
+import CarbonSun from '~/components/icons/carbon-sun.vue'
 import { delayTimer } from '@v-c/utils'
 import { AxiosError } from 'axios'
 import { loginApi } from '~/api/common/login'
 import { getQueryParam } from '~/utils/tools'
 import type { LoginMobileParams, LoginParams } from '~@/api/common/login'
 import pageBubble from '@/utils/page-bubble'
+import { useAppStore } from '~/stores/app'
+import { useUserStore } from '~/stores/user'
+import { useI18nLocale } from '~/composables/i18n-locale'
+import { useAuthorization } from '~/composables/authorization'
 
-const message = useMessage()
-const notification = useNotification()
 const appStore = useAppStore()
 const { layoutSetting } = storeToRefs(appStore)
 const router = useRouter()

@@ -1,6 +1,7 @@
 import type { App } from 'vue'
 import type { I18n, I18nOptions } from 'vue-i18n'
 import { createI18n } from 'vue-i18n'
+import { nextTick, unref } from 'vue'
 
 // eslint-disable-next-line import/no-mutable-exports
 export let i18n: I18n
@@ -8,22 +9,20 @@ export let i18n: I18n
 const defaultLoadLang = 'zh-CN'
 
 async function createI18nOptions(): Promise<I18nOptions> {
-  const appStore = useAppStore()
-  const { locale } = storeToRefs(appStore)
   // 扩展可从服务器端获取语言翻译文件
   let defaultLocal
   try {
-    defaultLocal = await import(`./lang/${locale.value}.ts`)
+    defaultLocal = await import(`./lang/${defaultLoadLang}.ts`)
   }
   catch (e) {
-    defaultLocal = await import(`./lang/${defaultLoadLang}.ts`)
+    defaultLocal = await import(`./lang/zh-CN.ts`)
   }
   return {
     legacy: false,
-    locale: locale.value,
+    locale: defaultLoadLang,
     fallbackLocale: 'zh-CN',
     messages: {
-      [locale.value]: defaultLocal.default,
+      [defaultLoadLang]: defaultLocal.default,
     },
     sync: true,
     silentTranslationWarn: true,

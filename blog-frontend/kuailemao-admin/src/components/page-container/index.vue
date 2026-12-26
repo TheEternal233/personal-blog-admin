@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { delayTimer, isFunction } from '@v-c/utils'
 import type { VNodeChild } from 'vue'
+import { computed, onActivated, onDeactivated, onMounted, onUnmounted } from 'vue'
+import { storeToRefs } from 'pinia'
+import { useAppStore } from '~/stores/app'
+import { useLayoutMenu } from '~/stores/layout-menu'
 import { useLayoutState } from '~/layouts/basic-layout/context'
 
 defineProps<{
@@ -64,7 +68,7 @@ function renderTitle(title: VNodeChild | (() => VNodeChild)) {
 
 <template>
   <div>
-    <div class="bg-[var(--bg-color)]" :class="layoutSetting.multiTab ? 'pb-16px' : 'py-16px'" px-24px mb-24px mx--24px mt--24px>
+    <div class="bg-[var(--bg-color)] px-24px mb-24px mx--24px mt--24px" :class="layoutSetting.multiTab ? 'pb-16px' : 'py-16px'">
       <a-breadcrumb v-if="!currentItem.hideInBreadcrumb">
         <template v-if="currentItem.matched?.length">
           <a-breadcrumb-item v-for="item in currentItem.matched" :key="item.path">
@@ -85,7 +89,7 @@ function renderTitle(title: VNodeChild | (() => VNodeChild)) {
       <!--          <slot name="extra" /> -->
       <!--        </div> -->
       <!--      </div> -->
-      <div v-if="$slots.content || $slots.extraContent" pt-12px>
+      <div v-if="$slots.content || $slots.extraContent" class="pt-12px">
         <div flex w-full>
           <div flex-auto>
             <slot name="content" />

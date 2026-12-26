@@ -3,7 +3,7 @@ import type { LayoutSetting } from '~@/stores/app'
 export default {
   'title': 'Ruyu-blog',
   'theme': 'light',
-  'logo': '/blog/logo/blogAvatar.svg',
+  'logo': '/blog/logo/blog-icon.svg',
   'collapsed': false,
   'drawerVisible': true,
   'colorPrimary': '#1677FF',

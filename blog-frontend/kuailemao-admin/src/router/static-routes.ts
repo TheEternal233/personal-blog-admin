@@ -5,10 +5,6 @@ const Layout = () => import('~/layouts/index.vue')
 
 export default [
   {
-    path: '/',
-    redirect: '/login',
-  },
-  {
     path: '/login',
     component: () => import('~/pages/common/login.vue'),
     meta: {

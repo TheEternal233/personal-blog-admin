@@ -13,7 +13,6 @@ import router from '~/router'
 import '~/router/router-guard'
 // ✅ 保持正确的 reset.css 引入
 import 'ant-design-vue/dist/reset.css'
-import 'uno.css'
 
 // 自定义样式
 import '~/assets/styles/my-a-button.css'

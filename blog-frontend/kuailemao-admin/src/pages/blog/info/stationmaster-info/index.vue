@@ -1,19 +1,27 @@
 <script setup lang="ts">
-import { ref, onMounted, reactive } from 'vue'
-import { LoadingOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons-vue'
-import type { UploadProps } from 'ant-design-vue'
-import { message } from 'ant-design-vue'
-import { updateStationmaster, uploadAckgroundImage, uploadAvatar } from "~/api/blog/webInfo";
+import { ref, onMounted, reactive } from "vue";
+import {
+  LoadingOutlined,
+  PlusOutlined,
+  UploadOutlined,
+} from "@ant-design/icons-vue";
+import type { UploadProps } from "ant-design-vue";
+import { message } from "ant-design-vue";
+import {
+  updateStationmaster,
+  uploadAckgroundImage,
+  uploadAvatar,
+} from "~/api/blog/webInfo";
 import { compressImage } from "~/utils/CompressedImage.ts";
 
-const emit = defineEmits(["reset:stationmaster:info"])
+const emit = defineEmits(["reset:stationmaster:info"]);
 
 const props = defineProps({
   info: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
-})
+});
 
 interface FormDataType {
   webmasterAvatar: string;
@@ -26,57 +34,60 @@ interface FormDataType {
 
 const formData = reactive<Partial<FormDataType>>({ ...props.info });
 
-const avatarFileList = ref([])
-const loading = ref<boolean>(false)
-const imageAvatarUrl = ref<string>()
-const backgroundPreviewUrl = ref<string>()
+const avatarFileList = ref([]);
+const loading = ref<boolean>(false);
+const imageAvatarUrl = ref<string>();
+const backgroundPreviewUrl = ref<string>();
 
 // 🔥 核心修复：头像逻辑完全独立，页面加载立即渲染
 onMounted(() => {
   // 1. 头像渲染：严格校验，确保有值就显示
-  const avatarUrl = formData.webmasterAvatar
-  if (avatarUrl && typeof avatarUrl === 'string' && avatarUrl.trim() !== '') {
-    imageAvatarUrl.value = avatarUrl
+  const avatarUrl = formData.webmasterAvatar;
+  if (avatarUrl && typeof avatarUrl === "string" && avatarUrl.trim() !== "") {
+    imageAvatarUrl.value = avatarUrl;
   }
 
   // 2. 背景图渲染：独立逻辑，不影响头像
-  const bgUrl = formData.webmasterProfileBackground
-  if (bgUrl && typeof bgUrl === 'string' && bgUrl.trim() !== '') {
-    backgroundPreviewUrl.value = bgUrl
+  const bgUrl = formData.webmasterProfileBackground;
+  if (bgUrl && typeof bgUrl === "string" && bgUrl.trim() !== "") {
+    backgroundPreviewUrl.value = bgUrl;
   }
-})
+});
 
 // 头像上传
-async function beforeUploadAvatar(file: UploadProps['fileList'][number]) {
+async function beforeUploadAvatar(file: UploadProps["fileList"][number]) {
   loading.value = true;
 
-  const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/webp';
+  const isJpgOrPng =
+    file.type === "image/jpeg" ||
+    file.type === "image/png" ||
+    file.type === "image/webp";
   if (!isJpgOrPng) {
-    message.error('文件格式必须是 jpg / png / webp');
+    message.error("文件格式必须是 jpg / png / webp");
     loading.value = false;
     return;
   }
 
   const isLt10M = file.size / 1024 / 1024 < 10;
   if (!isLt10M) {
-    message.error('头像大小必须小于 10MB');
+    message.error("头像大小必须小于 10MB");
     loading.value = false;
     return;
   }
 
   const compressedFile = await compressImage(file);
 
-  await fileToBase64(file).then(base64Url => {
+  await fileToBase64(file).then((base64Url) => {
     imageAvatarUrl.value = base64Url;
     loading.value = false;
   });
 
   const form = new FormData();
-  form.append('avatar', compressedFile, compressedFile.name);
+  form.append("avatar", compressedFile, compressedFile.name);
 
-  uploadAvatar(form).then(res => {
+  uploadAvatar(form).then((res) => {
     if (res.code === 200) {
-      message.success('头像上传成功');
+      message.success("头像上传成功");
       formData.webmasterAvatar = res.data;
     } else {
       message.error(`上传失败：${res.msg}`);
@@ -87,27 +98,32 @@ async function beforeUploadAvatar(file: UploadProps['fileList'][number]) {
 }
 
 // 背景图上传
-async function beforeUploadAckgroundImag(file: UploadProps['fileList'][number]) {
-  const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/webp';
+async function beforeUploadAckgroundImag(
+  file: UploadProps["fileList"][number]
+) {
+  const isJpgOrPng =
+    file.type === "image/jpeg" ||
+    file.type === "image/png" ||
+    file.type === "image/webp";
   if (!isJpgOrPng) {
-    message.error('文件格式必须是 jpg / png / webp');
+    message.error("文件格式必须是 jpg / png / webp");
     return;
   }
 
   const compressedFile = await compressImage(file);
   const form = new FormData();
-  form.append('background', compressedFile, compressedFile.name);
+  form.append("background", compressedFile, compressedFile.name);
 
-  uploadAckgroundImage(form).then(res => {
+  uploadAckgroundImage(form).then((res) => {
     if (res.code === 200) {
       const imgUrl = res.data;
-      backgroundPreviewUrl.value = imgUrl
-      message.success('资料卡背景图上传成功');
+      backgroundPreviewUrl.value = imgUrl;
+      message.success("资料卡背景图上传成功");
       formData.webmasterProfileBackground = imgUrl;
     } else {
-      message.error(`资料卡背景图上传失败：${res.msg}`)
+      message.error(`资料卡背景图上传失败：${res.msg}`);
     }
-  })
+  });
 
   return false;
 }
@@ -118,25 +134,25 @@ function fileToBase64(file: any) {
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onload = () => resolve(reader.result);
-    reader.onerror = error => reject(error);
+    reader.onerror = (error) => reject(error);
   });
 }
 
 // 保存
 function updateStationmasterInfo() {
-  updateStationmaster(formData).then(res => {
+  updateStationmaster(formData).then((res) => {
     if (res.code === 200) {
-      message.success('保存成功');
+      message.success("保存成功");
     }
   });
 }
 
 // 重置
 function resetStationmasterInfo() {
-  emit('reset:stationmaster:info');
+  emit("reset:stationmaster:info");
   // 重置时清空预览
-  imageAvatarUrl.value = undefined
-  backgroundPreviewUrl.value = undefined
+  imageAvatarUrl.value = undefined;
+  backgroundPreviewUrl.value = undefined;
 }
 </script>
 
@@ -146,22 +162,22 @@ function resetStationmasterInfo() {
       <!-- 头像 -->
       <a-form-item label="头像">
         <a-upload
-            :file-list="avatarFileList"
-            name="avatar"
-            list-type="picture-card"
-            class="avatar-uploader"
-            :show-upload-list="false"
-            :before-upload="beforeUploadAvatar"
+          :file-list="avatarFileList"
+          name="avatar"
+          list-type="picture-card"
+          class="avatar-uploader"
+          :show-upload-list="false"
+          :before-upload="beforeUploadAvatar"
         >
-          <img 
-            v-if="imageAvatarUrl" 
-            :src="imageAvatarUrl" 
+          <img
+            v-if="imageAvatarUrl"
+            :src="imageAvatarUrl"
             alt="avatar"
             @error="imageAvatarUrl = undefined"
-          >
+          />
           <div v-else class="avatar-placeholder">
-            <LoadingOutlined v-if="loading"/>
-            <PlusOutlined v-else/>
+            <LoadingOutlined v-if="loading" />
+            <PlusOutlined v-else />
             <div class="ant-upload-text">头像上传</div>
           </div>
         </a-upload>
@@ -169,22 +185,30 @@ function resetStationmasterInfo() {
 
       <!-- 名称 -->
       <a-form-item label="名称">
-        <a-input v-model:value="formData.webmasterName" placeholder="请输入站长名称" style="width: 300px" />
+        <a-input
+          v-model:value="formData.webmasterName"
+          placeholder="请输入站长名称"
+          style="width: 300px"
+        />
       </a-form-item>
 
       <!-- 文案 -->
       <a-form-item label="文案">
-        <a-input v-model:value="formData.webmasterCopy" placeholder="请输入个人简介" style="width: 300px" />
+        <a-input
+          v-model:value="formData.webmasterCopy"
+          placeholder="请输入个人简介"
+          style="width: 300px"
+        />
       </a-form-item>
 
       <!-- 背景 -->
       <a-form-item label="背景">
         <a-upload
-            :file-list="[]"
-            name="background"
-            :show-upload-list="false"
-            :before-upload="beforeUploadAckgroundImag"
-            :max-count="1"
+          :file-list="[]"
+          name="background"
+          :show-upload-list="false"
+          :before-upload="beforeUploadAckgroundImag"
+          :max-count="1"
         >
           <a-button>
             <UploadOutlined />
@@ -193,7 +217,11 @@ function resetStationmasterInfo() {
         </a-upload>
         <!-- 自定义背景预览 -->
         <div v-if="backgroundPreviewUrl" class="background-preview">
-          <img :src="backgroundPreviewUrl" alt="background" @error="backgroundPreviewUrl = undefined">
+          <img
+            :src="backgroundPreviewUrl"
+            alt="background"
+            @error="backgroundPreviewUrl = undefined"
+          />
         </div>
         <div class="upload-tip">图片资源上传与保存按钮无关</div>
       </a-form-item>
@@ -202,16 +230,26 @@ function resetStationmasterInfo() {
 
       <!-- 相关链接 -->
       <a-form-item label="Github">
-        <a-input v-model:value="formData.githubLink" placeholder="请输入Github链接" style="width: 300px" />
+        <a-input
+          v-model:value="formData.githubLink"
+          placeholder="请输入Github链接"
+          style="width: 300px"
+        />
       </a-form-item>
       <a-form-item label="Gitee">
-        <a-input v-model:value="formData.giteeLink" placeholder="请输入Gitee链接" style="width: 300px" />
+        <a-input
+          v-model:value="formData.giteeLink"
+          placeholder="请输入Gitee链接"
+          style="width: 300px"
+        />
       </a-form-item>
 
       <!-- 操作按钮 -->
       <a-form-item :wrapper-col="{ offset: 4, span: 14 }">
         <a-space>
-          <a-button type="primary" @click="updateStationmasterInfo">保存</a-button>
+          <a-button type="primary" @click="updateStationmasterInfo"
+            >保存</a-button
+          >
           <a-button @click="resetStationmasterInfo">重置</a-button>
         </a-space>
       </a-form-item>
@@ -221,21 +259,32 @@ function resetStationmasterInfo() {
 
 <style scoped lang="scss">
 .info-container {
-  width: 100%;
-  max-width: 800px;
-  padding: 1rem 2rem;
+  width: 1300px;
+  padding: 2rem;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+
+  :deep(.ant-form) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
 
   :deep(.ant-form-item) {
     margin-bottom: 1.5rem;
+    width: 100%;
+    max-width: 500px;
   }
 
   // 头像样式
   :deep(.ant-upload.ant-upload-select-picture-card) {
-    width: 100px;
-    height: 100px;
+    width: 120px;
+    height: 120px;
     margin-right: 0;
     overflow: hidden;
     border-radius: 8px;
+    border: 1px solid #d9d9d9;
   }
 
   :deep(.ant-upload img) {
@@ -262,8 +311,9 @@ function resetStationmasterInfo() {
 
   // 背景预览样式
   .background-preview {
-    width: 300px;
-    height: 150px;
+    width: 100%;
+    max-width: 400px;
+    height: 200px;
     margin-top: 8px;
     border-radius: 8px;
     overflow: hidden;
@@ -283,7 +333,30 @@ function resetStationmasterInfo() {
   }
 
   :deep(.ant-divider) {
-    margin: 1.5rem 0;
+    margin: 2rem 0;
+    width: 100%;
+    max-width: 500px;
+  }
+
+  // 输入框样式
+  :deep(.ant-input) {
+    border-radius: 4px;
+    width: 100%;
+  }
+
+  // 按钮样式
+  :deep(.ant-btn) {
+    border-radius: 4px;
+  }
+
+  // 表单内容区域
+  :deep(.ant-form-item-control) {
+    width: 100%;
+  }
+
+  // 标签区域
+  :deep(.ant-form-item-label) {
+    text-align: right;
   }
 }
 </style>
