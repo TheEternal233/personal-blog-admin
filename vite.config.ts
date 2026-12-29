@@ -16,6 +16,7 @@ export default ({ mode }: ConfigEnv): UserConfig => {
   const baseUrl = env.VITE_APP_BASE_URL || 'http://localhost:8088'
 
   return {
+    base: '/admin/',
     plugins: createVitePlugins(env),
     resolve: {
       alias: [
@@ -68,19 +69,19 @@ export default ({ mode }: ConfigEnv): UserConfig => {
           changeOrigin: true
         },
         '/blog/user/avatar': {
-          target: 'http://192.168.100.132:9000',
+          target: 'http://127.0.0.1:9000',
           changeOrigin: true,
         },
         '/blog/article': {
-          target: 'http://192.168.100.132:9000',
+          target: 'http://127.0.0.1:9000',
           changeOrigin: true,
         },
         '/blog/logo': {
-          target: 'http://192.168.100.132:9000',
+          target: 'http://127.0.0.1:9000',
           changeOrigin: true,
         },
         '/upload': {
-          target: 'http://192.168.100.132:9000',
+          target: 'http://127.0.0.1:9000',
           changeOrigin: true
         }
       }
