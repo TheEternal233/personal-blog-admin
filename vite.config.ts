@@ -51,7 +51,7 @@ export default ({ mode }: ConfigEnv): UserConfig => {
       },
     },
     server: {
-      port: 6678,
+      port: 64678,
       host: '0.0.0.0',
       historyApiFallback: true,
       allowedHosts: [
