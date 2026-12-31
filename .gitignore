@@ -42,4 +42,5 @@ build/
 .qdrant-initialized
 node_modules/
 dist/
+logs/
 blog-frontend/kuailemao-admin/blog-admin/
