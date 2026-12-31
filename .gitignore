@@ -36,3 +36,10 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### 本地工作区与运行产物 ###
+.workbuddy/
+.qdrant-initialized
+node_modules/
+dist/
+blog-frontend/kuailemao-admin/blog-admin/
